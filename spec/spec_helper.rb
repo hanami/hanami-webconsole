@@ -1,5 +1,10 @@
 # frozen_string_literal: true
 
+require "hanami/webconsole"
+require "pathname"
+
+SPEC_ROOT = Pathname(__FILE__).dirname
+
 RSpec.configure do |config|
   config.expect_with :rspec do |expectations|
     expectations.include_chain_clauses_in_custom_matcher_descriptions = true
