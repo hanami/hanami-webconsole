@@ -16,9 +16,15 @@ Hanami development web console.
 
 ### Security
 
+[Unreleased]: https://github.com/hanami/hanami-webconsole/compare/v2.3.2...main
+
+## [2.3.2] - 2026-12-02
+
+### Security
+
 - Decide whether a request may reach the console from `REMOTE_ADDR` alone, overriding BetterErrors' check. Previously, `X-Forwarded-For`, `Client-IP` and `Forwarded` headers were trusted from peers on private networks, so anyone on the same network could claim a loopback address and run code in the app. Requests without a `REMOTE_ADDR` are now denied. (@parndt in GHSA-qxv3-3w54-whwp)
 
-[Unreleased]: https://github.com/hanami/hanami-webconsole/compare/v2.3.1...main
+[v2.3.2]: https://github.com/hanami/hanami-webconsole/compare/v2.3.1...v2.3.2
 
 ## [v2.3.1] - 2025-12-18
 
