@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+[Unreleased]: https://github.com/hanami/hanami-webconsole/compare/v3.1.0...main
+
+## [3.1.0] - 2026-12-21
+
+### Added
+
 - Diagnostics (experimental): error pages can explain an error and offer a fix, including a fix that runs from the page. (@afomera in #15, @timriley in #18)
 
   Register a diagnostic class for an exception class with `Hanami::Diagnostics.register`. Call it from `config/diagnostics.rb` in your app or a slice:
@@ -34,8 +50,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `Hanami::Webconsole::Middleware` now takes the slice instead of its config. (@timriley in #18)
 - Status codes now come from `config.render_error_responses` directly, so `Hanami::Router::NotFoundError` renders a 404 without patching `BetterErrors::Middleware#show_error_page`. (@afomera in #15)
 
-### Deprecated
-
 ### Removed
 
 - The dependency on better_errors. Its settings no longer apply: `BETTER_ERRORS_EDITOR` and `BetterErrors.editor=` are ignored (use `HANAMI_EDITOR` instead), and `BetterErrors::Middleware.allow_ip!` no longer allows more addresses to reach the console (use `Hanami::Webconsole::Middleware.allow_ip!` instead). (@afomera in #15)
@@ -44,9 +58,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - binding_of_caller is now probed at load rather than only required. On an engine where it loads but raises when called, the error page degrades to one without local variables or a console, instead of breaking every exception raised in the process. (@afomera in #15)
 
-### Security
-
-[Unreleased]: https://github.com/hanami/hanami-webconsole/compare/v3.0.0...main
+[3.1.0]: https://github.com/hanami/hanami-webconsole/compare/v3.0.0...v3.1.0
 
 ## [3.1.0.rc1] - 2026-11-27
 
