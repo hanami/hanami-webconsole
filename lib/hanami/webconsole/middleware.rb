@@ -25,16 +25,54 @@ module Hanami
     # The console endpoints evaluate arbitrary Ruby in a captured `Binding`. Treat any change
     # to the order above as a change to that exposure.
     #
+    # This class is private, except for {.allow_ip!}, which is public API.
+    #
     # @api private
     class Middleware
       # The set of IP addresses allowed to see the error page and reach the console.
+      #
+      # Use {.allow_ip!} to add to it.
+      #
+      # @api private
       ALLOWED_IPS = Set.new
 
-      # Adds an address or subnet to {ALLOWED_IPS}.
+      # Allows an IP address or subnet to see the error page and use the console.
       #
-      # @param addr [String, IPAddr]
+      # By default, only the loopback addresses (`127.0.0.0/8` and `::1`) are allowed. Call this to
+      # allow more, such as when your app runs in Docker, in a VM or on a remote dev box. It
+      # replaces better_errors' `BetterErrors::Middleware.allow_ip!`.
+      #
+      # The console runs any Ruby code it receives inside your app. Only allow addresses that you
+      # trust.
+      #
+      # Call it from `config/app.rb`, after you require "hanami/webconsole". Hanami does not
+      # require the gem until it builds the router, so this class is not yet loaded when
+      # `config/app.rb` runs. Also check the env: requiring the gem makes every exception in the
+      # process capture its bindings, and the gem is usually bundled in the test env too.
+      #
+      # @example
+      #   # config/app.rb
+      #   module Bookshelf
+      #     class App < Hanami::App
+      #       if Hanami.env?(:development) && Hanami.bundled?("hanami-webconsole")
+      #         require "hanami/webconsole"
+      #         Hanami::Webconsole::Middleware.allow_ip!("192.168.0.0/16")
+      #       end
+      #     end
+      #   end
+      #
+      # @param addr [String, IPAddr] an IP address (`"192.168.1.10"`) or a subnet in CIDR
+      #   notation (`"192.168.0.0/16"`)
+      #
+      # @return [nil]
+      #
+      # @raise [IPAddr::InvalidAddressError] if `addr` is not a valid address or subnet
+      #
+      # @api public
+      # @since 3.1.0
       def self.allow_ip!(addr)
         ALLOWED_IPS << (addr.is_a?(IPAddr) ? addr : IPAddr.new(addr))
+        nil
       end
 
       allow_ip! "127.0.0.0/8"
