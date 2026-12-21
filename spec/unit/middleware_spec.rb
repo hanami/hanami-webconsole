@@ -176,6 +176,47 @@ RSpec.describe Hanami::Webconsole::Middleware, type: :rack do
     end
   end
 
+  describe ".allow_ip!" do
+    # The allowlist is process-wide, so restore it after each example.
+    around do |example|
+      original = described_class::ALLOWED_IPS.dup
+      example.run
+    ensure
+      described_class::ALLOWED_IPS.replace(original)
+    end
+
+    let(:raised) { RuntimeError.new("boom") }
+
+    def get_from(addr)
+      get "/", {}, "REMOTE_ADDR" => addr, "HTTP_ACCEPT" => "text/html"
+    end
+
+    it "allows addresses in the given subnet, and no others" do
+      described_class.allow_ip!("192.168.0.0/16")
+
+      get_from("192.168.1.50")
+      expect(last_response.status).to eq(500)
+
+      expect { get_from("10.0.0.5") }.to raise_error(RuntimeError, "boom")
+    end
+
+    it "accepts an IPAddr" do
+      described_class.allow_ip!(IPAddr.new("172.17.0.0/16"))
+
+      get_from("172.17.0.2")
+
+      expect(last_response.status).to eq(500)
+    end
+
+    it "returns nil" do
+      expect(described_class.allow_ip!("192.168.0.0/16")).to be_nil
+    end
+
+    it "raises for an invalid address" do
+      expect { described_class.allow_ip!("not-an-ip") }.to raise_error(IPAddr::InvalidAddressError)
+    end
+  end
+
   describe "rendering the error page" do
     let(:raised) { RuntimeError.new("boom") }
 

@@ -24,11 +24,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Error pages now show the exception's `#cause` chain, `did_you_mean` suggestions and `error_highlight` carets, none of which better_errors surfaced. (@afomera in #15)
 - Request params, session, cookies and headers are filtered with your app's `config.logger.filters`, the same as in the logs. A value is shown as `[FILTERED]` when its key contains a filter key, with case ignored. (@afomera in #15, @timriley in 02d4b82)
 - The per-frame console now keeps a history, navigable with the up and down arrows. (@afomera in #15)
+- Add `Hanami::Webconsole::Middleware.allow_ip!` as public API, to let addresses other than localhost see the error page and use the console, such as `allow_ip!("192.168.0.0/16")` for a Docker network. Call it from `config/app.rb`, after requiring `hanami/webconsole`. This replaces better_errors' `BetterErrors::Middleware.allow_ip!`. (@timriley in #20)
 
 ### Changed
 
 - Replace better_errors with a Hanami-native error page and console, styled after the Hanakai brand. (@afomera in #15, @makenosound in #19, @timriley in 7df123e and d056ea8)
-- The console's security model is ported from better_errors, with changes. The console is reachable only from loopback addresses, decided from `REMOTE_ADDR` alone (as in 3.0.1). Each console request must echo a CSRF token from an httponly cookie. That cookie is now `SameSite=Lax` (better_errors used `Strict`), so the consoles of pages that are already open keep working in Safari. Each page has a strict Content-Security-Policy with a per-response nonce. (@afomera in #15, @timriley in 5332610)
+- The console's security model is ported from better_errors, with changes. By default, the console is reachable only from loopback addresses (use `allow_ip!` to allow more), decided from `REMOTE_ADDR` alone (as in 3.0.1). Each console request must echo a CSRF token from an httponly cookie. That cookie is now `SameSite=Lax` (better_errors used `Strict`), so the consoles of pages that are already open keep working in Safari. Each page has a strict Content-Security-Policy with a per-response nonce. (@afomera in #15, @timriley in 5332610)
 - Error pages are held in a bounded registry, so more than one error page is interactive at a time. A page from before a code reload or server restart reports an expired session rather than evaluating against unloaded constants. (@afomera in #15)
 - `Hanami::Webconsole::Middleware` now takes the slice instead of its config. (@timriley in #18)
 - Status codes now come from `config.render_error_responses` directly, so `Hanami::Router::NotFoundError` renders a 404 without patching `BetterErrors::Middleware#show_error_page`. (@afomera in #15)
@@ -37,7 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Removed
 
-- The dependency on better_errors. Its settings no longer apply: `BETTER_ERRORS_EDITOR` and `BetterErrors.editor=` are ignored (use `HANAMI_EDITOR` instead), and `BetterErrors::Middleware.allow_ip!` no longer allows more addresses to reach the console. (@afomera in #15)
+- The dependency on better_errors. Its settings no longer apply: `BETTER_ERRORS_EDITOR` and `BetterErrors.editor=` are ignored (use `HANAMI_EDITOR` instead), and `BetterErrors::Middleware.allow_ip!` no longer allows more addresses to reach the console (use `Hanami::Webconsole::Middleware.allow_ip!` instead). (@afomera in #15)
 
 ### Fixed
 
